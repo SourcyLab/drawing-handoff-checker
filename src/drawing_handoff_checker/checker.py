@@ -119,7 +119,7 @@ def check_handoff(
     findings = {key: [] for key in FINDING_LABELS}
     file_count = 0
     for path in sorted(folder.iterdir(), key=lambda entry: (entry.name.casefold(), entry.name)):
-        if not path.is_file():
+        if path.name.startswith(".") or not path.is_file():
             continue
         file_count += 1
         drawing = parse_filename(path.name, patterns)
