@@ -166,3 +166,15 @@ def test_output_cannot_replace_a_drawing(tmp_path, capsys):
     assert error.value.code == 2
     assert "export would write into the scanned folder" in capsys.readouterr().err
     assert original.read_text(encoding="utf-8") == "original"
+
+
+def test_hidden_files_are_ignored(tmp_path, capsys):
+    sheet_list, drawings = make_input(tmp_path)
+    (drawings / "A-101_Floor_Plan_RevB.PDF").write_bytes(b"\xff\x00")
+    (drawings / ".DS_Store").write_bytes(b"bud1")
+    output = tmp_path / "out"
+    assert main([str(sheet_list), str(drawings), "--output-dir", str(output)]) == 0
+    report = json.loads((output / "report.json").read_text())
+    assert report["file_count"] == 1
+    assert report["findings"]["unmatched_extra_files"] == []
+    assert "Unmatched extra files: 0" in capsys.readouterr().out
